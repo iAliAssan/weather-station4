@@ -1,0 +1,360 @@
+// ============================================================
+// Mahdiabad Weather Station — Database Schema
+// ------------------------------------------------------------
+// AUTO-GENERATED from schema.prisma (scripts/gen-postgres-schema.mjs).
+// PostgreSQL variant used in production (Supabase). Do not edit directly.
+// Regenerate with: node scripts/gen-postgres-schema.mjs
+// This schema is provider-portable:
+//  - Local sandbox/development: SQLite (provider = "sqlite")
+//  - Production (Supabase/PostgreSQL): prisma/schema.postgres.prisma
+// Because SQLite does not support enums, JSON or Decimal fields,
+// enumerations are stored as String and validated in application
+// code (see src/lib/constants.ts), and all measurements use Float.
+// All timestamps are stored in UTC (Prisma DateTime).
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- 1. Weather readings (measured by station devices) ----------
+// temperature: AHT20 (deg C) — the ONLY source of ambient temperature
+// humidity:    AHT20 (%)
+// pressure:    BMP280 (hPa) — BMP280 internal chip temperature is
+//              intentionally NOT stored as ambient temperature.
+model WeatherReading {
+  id          String   @id @default(cuid())
+  deviceId    String
+  temperature Float?
+  humidity    Float?
+  pressure    Float?
+  measuredAt  DateTime // measurement time reported by the device (UTC)
+  receivedAt  DateTime @default(now()) // server-side receive time (UTC)
+  source      String   @default("device") // device | manual
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [deviceId], onDelete: Cascade)
+
+  @@unique([deviceId, measuredAt]) // duplicate protection
+  @@index([measuredAt])
+  @@index([deviceId, measuredAt])
+}
+
+// ---------- 2. Forecast data (normalized daily forecast rows) ----------
+// Raw provider payloads are cached in CacheEntry; this table keeps a
+// normalized, queryable snapshot of the latest forecast per day.
+model ForecastData {
+  id                String   @id @default(cuid())
+  provider          String   @default("open-meteo")
+  locationKey       String // "station" or a NearbyLocation.slug
+  forecastDate      DateTime // the forecast day (UTC midnight)
+  weatherCode       Int? // WMO weather code
+  tempMin           Float?
+  tempMax           Float?
+  precipitationProb Float? // %
+  precipitationSum  Float? // mm
+  windSpeedMax      Float? // km/h
+  windDirection     Float? // degrees
+  sunrise           DateTime?
+  sunset            DateTime?
+  fetchedAt         DateTime
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, locationKey, forecastDate])
+  @@index([locationKey, forecastDate])
+}
+
+// ---------- 3. Devices ----------
+model Device {
+  deviceId     String   @id
+  name         String
+  description  String?
+  status       String   @default("active") // active | inactive | maintenance
+  isTest       Boolean  @default(false)
+  // HMAC-SHA256 shared secret, encrypted at rest with ENCRYPTION_KEY
+  // (AES-256-GCM). Plaintext never touches the database.
+  secretEnc    String?
+  secretHint   String? // last 4 chars, for identification in admin UI
+  secretUpdatedAt DateTime?
+  firmware     String?
+  notes        String?
+  lastSeenAt   DateTime?
+  lastReadingAt DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  readings WeatherReading[]
+
+  @@index([status])
+}
+
+// ---------- 4. Admins ----------
+model Admin {
+  id               String    @id @default(cuid())
+  username         String    @unique
+  displayName      String
+  email            String?   @unique
+  passwordHash     String
+  roleId           String
+  isActive         Boolean   @default(true)
+  mustChangePassword Boolean @default(false)
+  lastLoginAt      DateTime?
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  createdById      String?
+
+  role       Role           @relation(fields: [roleId], references: [id])
+  sessions   AdminSession[]
+  apiKeys    ApiKey[]
+  activityLogs SystemLog[]
+
+  @@index([roleId])
+}
+
+// ---------- 5. Roles ----------
+model Role {
+  id          String   @id @default(cuid())
+  key         String   @unique // super_admin | admin | operator | custom…
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) // system roles cannot be edited/deleted
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  admins Admin[]
+  permissions RolePermission[]
+}
+
+// ---------- 6. Permissions ----------
+// category: "admin" (panel permissions) | "api" (public API key scopes)
+model Permission {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  category    String   @default("admin")
+  description String?
+  sortOrder   Int      @default(0)
+
+  roles    RolePermission[]
+  apiKeys  ApiKeyPermission[]
+}
+
+// ---------- 7. Role <-> Permission ----------
+model RolePermission {
+  roleId       String
+  permissionId String
+  assignedAt   DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+// ---------- 8. API keys (hash-only storage) ----------
+model ApiKey {
+  id                String    @id @default(cuid())
+  name              String
+  description       String?
+  kind              String    @default("public") // public | device
+  keyPrefix         String // e.g. "mws_a1b2c3d4" (for lookup/display)
+  keyHash           String    @unique // SHA-256 of the full key
+  isActive          Boolean   @default(true)
+  revokedAt         DateTime?
+  expiresAt         DateTime?
+  rateLimitPerMinute Int      @default(60)
+  rateLimitPerDay   Int       @default(10000)
+  requestCount      Int       @default(0)
+  lastUsedAt        DateTime?
+  deviceId          String? // for kind = "device"
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  permissions ApiKeyPermission[]
+  usageLogs   ApiUsageLog[]
+  createdBy   Admin?          @relation(fields: [createdById], references: [id])
+
+  @@index([keyPrefix])
+  @@index([kind, isActive])
+}
+
+// ---------- 9. API key <-> Permission ----------
+model ApiKeyPermission {
+  apiKeyId     String
+  permissionId String
+  assignedAt   DateTime @default(now())
+
+  apiKey     ApiKey     @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([apiKeyId, permissionId])
+}
+
+// ---------- 10. API usage logs ----------
+model ApiUsageLog {
+  id         String   @id @default(cuid())
+  apiKeyId   String?
+  endpoint   String
+  method     String
+  statusCode Int
+  durationMs Int?
+  ipHash     String? // salted hash — raw IPs are never stored
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  apiKey ApiKey? @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@index([apiKeyId, createdAt])
+  @@index([createdAt])
+}
+
+// ---------- 11. Site settings ----------
+model SiteSetting {
+  key       String   @id
+  value     String
+  category  String   @default("general")
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@index([category])
+}
+
+// ---------- 12. Nearby locations (weather comparison) ----------
+model NearbyLocation {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  latitude         Float
+  longitude        Float
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  showTemperature  Boolean  @default(true)
+  showHumidity     Boolean  @default(true)
+  showPressure     Boolean  @default(false)
+  showSkyCondition Boolean  @default(true)
+  showRainProbability Boolean @default(true)
+  showWind         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ---------- 13. System logs ----------
+model SystemLog {
+  id        String   @id @default(cuid())
+  level     String   @default("info") // info | warn | error
+  category  String   @default("system") // system | auth | device | api | admin | open-meteo
+  message   String
+  details   String? // JSON payload (sensitive values must be redacted)
+  adminId   String?
+  createdAt DateTime @default(now())
+
+  admin Admin? @relation(fields: [adminId], references: [id])
+
+  @@index([createdAt])
+  @@index([category, createdAt])
+  @@index([level, createdAt])
+}
+
+// ---------- 14. Gallery submissions (future feature, structure ready) ----------
+model GallerySubmission {
+  id               String    @id @default(cuid())
+  submitterName    String
+  contactInfo      String?
+  description      String?
+  originalFileName String?
+  storedFileName   String?
+  fileSize         Int?
+  mimeType         String?
+  status           String    @default("pending") // pending | approved | rejected
+  submittedAt      DateTime  @default(now())
+  reviewedById     String?
+  reviewedAt       DateTime?
+  reviewNote       String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  image GalleryImage?
+}
+
+// ---------- 15. Gallery images (approved, public) ----------
+model GalleryImage {
+  id           String   @id @default(cuid())
+  submissionId String?  @unique
+  title        String
+  description  String?
+  fileName     String
+  width        Int?
+  height       Int?
+  capturedAt   DateTime?
+  sortOrder    Int      @default(0)
+  isActive     Boolean  @default(true)
+  publishedAt  DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission GallerySubmission? @relation(fields: [submissionId], references: [id])
+}
+
+// ---------- 16. Admin sessions ----------
+// The cookie carries a random token; only its SHA-256 hash is stored.
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  adminId   String
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+// ---------- 17. Cache entries (Open-Meteo responses, nonces, …) ----------
+model CacheEntry {
+  key       String   @id
+  value     String // serialized JSON
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+// ---------- 18. Smart weather alerts ----------
+// Generated from live measurements + Open-Meteo forecast data.
+// One row per (category, basis, local day) — dedupeKey prevents
+// duplicates; validity is enforced by validUntil (alerts expire
+// automatically). Never fabricated: an alert row only exists when
+// real data crossed a configured threshold.
+model WeatherAlert {
+  id         String   @id @default(cuid())
+  category   String // heat | cold | rain | wind | swing
+  basis      String // measured | forecast
+  severity   String // high | medium
+  message    String // Persian message shown on the site
+  dedupeKey  String   @unique // e.g. "heat:forecast:2026-12-02"
+  validFrom  DateTime
+  validUntil DateTime
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, validUntil])
+  @@index([category, createdAt])
+}

@@ -1,0 +1,5 @@
+# ایستگاه هواشناسی مهدی‌آباد
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api

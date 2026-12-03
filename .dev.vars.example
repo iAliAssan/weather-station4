@@ -1,0 +1,30 @@
+# ============================================================
+# Mahdiabad Weather Station — Wrangler local dev variables
+# ------------------------------------------------------------
+# این فایل مخصوص «wrangler dev / bun run preview» است (اجرای
+# محلی ورکر در workerd). نسخه واقعی را با نام .dev.vars بسازید
+# و هرگز آن را کامیت نکنید (.dev.vars در .gitignore است).
+# برای اجرای Node معمولی (next dev) همان .env را داشته باشید.
+# مقادیر Production به‌صورت Secret ست می‌شوند:
+#   bunx wrangler secret put ENCRYPTION_KEY  (و بقیه)
+# ============================================================
+
+# --- Security (same values as .env / production secrets) ----
+# کلید رمزنگاری AES-256-GCM برای ذخیره رمز HMAC دستگاه‌ها.
+# ⚠️ در Production باید «همان مقداری» باشد که قبلاً استفاده
+# می‌شده تا رمزهای رمزنگاری‌شده دستگاه‌ها قابل خواندن بمانند.
+ENCRYPTION_KEY="replace-with-random-32plus-chars-xxxxxxxx"
+
+# نمک هش IP برای ثبت لاگ‌های خصوصی‌سازی‌شده.
+IP_HASH_SALT="replace-with-random-salt-xxxxxxxx"
+
+# کلید راه‌اندازی اولین مدیر کل (/admin/setup).
+SETUP_SECRET_KEY="replace-with-random-setup-key"
+
+# --- Optional ------------------------------------------------
+# کلید API سرویس Open-Meteo (اختیاری؛ جلوگیری از 429 روی IP مشترک).
+# OPEN_METEO_API_KEY="your-open-meteo-api-key"
+
+# دیتابیس از طریق بایندینگ HYPERDRIVE تأمین می‌شود؛ در حالت محلی
+# wrangler از local.connectionString داخل wrangler.jsonc استفاده
+# می‌کند (اتصال مستقیم به Postgres شما). DATABASE_URL لازم نیست.

@@ -1,0 +1,515 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-dastkhat), "Dastkhat", "Tahoma", sans-serif;
+  --font-mono: ui-monospace, "Courier New", monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-sun: var(--sun);
+  --color-temp: var(--temp);
+  --color-hum: var(--hum);
+  --color-press: var(--press);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+}
+
+/*
+ * ============================================================
+ * Design system — "Weatherly" reference
+ * (dribbble.com/shots/27794272-Weather-App-Real-Time-Weather-Insights)
+ * Pale sky gradient page (#EAF2FA → #D9E8F5), OPAQUE white cards
+ * with very soft shadows and NO borders, coral-red accent
+ * (#E23E3E), dark-navy ink (#1B2559), bold numerals.
+ * ============================================================
+ */
+
+:root {
+  --radius: 1.25rem;
+
+  /* Reference ink & secondary tones */
+  --ink: #1b2559;
+  --ink-soft: #7c8db5;
+
+  /* Flat fallback background (admin panel & chrome) */
+  --background: #eef4fa;
+  --foreground: #1b2559;
+
+  /* Opaque white cards (reference: white, radius ~20px, no border) */
+  --card: #ffffff;
+  --card-foreground: #1b2559;
+  --popover: #ffffff;
+  --popover-foreground: #1b2559;
+
+  /* Coral-red accent — reference #E23E3E (sun, active pills, chart) */
+  --primary: #e23e3e;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f1f5fa;
+  --secondary-foreground: #3c4a60;
+  --muted: #f1f5fa;
+  --muted-foreground: #7c8db5;
+  --accent: #fceceb;
+  --accent-foreground: #c93333;
+  --destructive: #e23e3e;
+  --border: rgba(27, 37, 89, 0.08);
+  --input: rgba(27, 37, 89, 0.1);
+  --ring: #e23e3e;
+
+  /* Chart palette: temperature = coral (reference chart color) */
+  --chart-1: #e23e3e;
+  --chart-2: #4c8fd6;
+  --chart-3: #8a7bc8;
+  --chart-4: #e8a33d;
+  --chart-5: #47b39a;
+  --sun: #e23e3e;
+  --temp: #e23e3e;
+  --hum: #4c8fd6;
+  --press: #8a7bc8;
+
+  --sidebar: oklch(1 0 0 / 0.92);
+  --sidebar-foreground: #1d2536;
+  --sidebar-primary: #e23e3e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.62 0.19 27 / 0.1);
+  --sidebar-accent-foreground: #c93333;
+  --sidebar-border: oklch(0.28 0.03 255 / 0.12);
+  --sidebar-ring: #e23e3e;
+}
+
+.dark {
+  --ink: #e9eef6;
+  --ink-soft: #93a1b5;
+  --background: #0f1828;
+  --foreground: #e9eef6;
+  --card: #16213a;
+  --card-foreground: #e9eef6;
+  --popover: #131d33;
+  --popover-foreground: #e9eef6;
+  --primary: #f0655c;
+  --primary-foreground: #ffffff;
+  --secondary: oklch(1 0 0 / 0.08);
+  --secondary-foreground: #c9d4e4;
+  --muted: oklch(1 0 0 / 0.09);
+  --muted-foreground: #93a1b5;
+  --accent: oklch(0.7 0.16 27 / 0.16);
+  --accent-foreground: #f4938b;
+  --destructive: #f0655c;
+  --border: oklch(1 0 0 / 0.12);
+  --input: oklch(1 0 0 / 0.16);
+  --ring: #f0655c;
+  --chart-1: #f0705c;
+  --chart-2: #6ba8e8;
+  --chart-3: #a99be0;
+  --chart-4: #f0be6a;
+  --chart-5: #5cc4ab;
+  --sun: #f0655c;
+  --temp: #f0705c;
+  --hum: #6ba8e8;
+  --press: #a99be0;
+  --sidebar: oklch(0.21 0.03 255 / 0.92);
+  --sidebar-foreground: #e9eef6;
+  --sidebar-primary: #f0655c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.7 0.16 27 / 0.16);
+  --sidebar-accent-foreground: #f4938b;
+  --sidebar-border: oklch(1 0 0 / 0.1);
+  --sidebar-ring: #f0655c;
+}
+
+/* Accent theme variants (admin appearance settings) */
+html[data-accent="coral"] {
+  --primary: #e23e3e;
+  --ring: #e23e3e;
+  --sun: #e23e3e;
+}
+html.dark[data-accent="coral"] {
+  --primary: #f0655c;
+}
+html[data-accent="teal"] {
+  --primary: #0f7d7d;
+  --ring: #0f7d7d;
+}
+html.dark[data-accent="teal"] {
+  --primary: #3db8b4;
+}
+html[data-accent="cyan"] {
+  --primary: #1a7fd4;
+  --ring: #1a7fd4;
+}
+html.dark[data-accent="cyan"] {
+  --primary: #5fb0f5;
+}
+html[data-accent="amber"] {
+  --primary: #d98417;
+  --ring: #d98417;
+}
+html.dark[data-accent="amber"] {
+  --primary: #f5a623;
+}
+html[data-accent="green"] {
+  --primary: #2e8b57;
+  --ring: #2e8b57;
+}
+html.dark[data-accent="green"] {
+  --primary: #58c084;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    min-width: 0;
+  }
+  html {
+    scroll-behavior: smooth;
+    /* Hard guarantee: the page itself never scrolls sideways.
+       (clip — unlike hidden — does not create a scroll container,
+       so sticky positioning keeps working.) */
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-dastkhat), "Dastkhat", "Tahoma", sans-serif;
+    letter-spacing: 0;
+    overflow-x: clip;
+    /* App-like touch behaviour: no double-tap zoom, no tap highlight,
+       no rubber-band vertical overscroll. Pinch zoom is disabled via
+       the viewport meta + ViewportGuard; a future gallery lightbox can
+       opt out locally with its own touch-action rules. */
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+}
+
+/* ---------- Sky shell (public pages) ----------
+   Reference: a very pale, uniform sky gradient running behind
+   everything, soft blurred cloud blobs near the top. */
+.sky-shell {
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 42% at 78% -6%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(70% 34% at 12% 8%, rgba(255, 255, 255, 0.5), transparent 72%),
+    linear-gradient(180deg, #eaf2fa 0%, #e2eef8 45%, #d9e8f5 100%);
+  background-attachment: fixed;
+}
+.dark .sky-shell {
+  background:
+    radial-gradient(
+      110% 60% at 80% -10%,
+      oklch(0.38 0.09 265 / 0.55),
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      #060c18 0%,
+      #0c1628 32%,
+      #131f36 66%,
+      #1a2842 100%
+    );
+  background-attachment: fixed;
+}
+
+/* ---------- Frosted chrome (header / floating bars only) ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+.dark .glass {
+  background: oklch(0.2 0.03 255 / 0.6);
+  border-color: oklch(1 0 0 / 0.1);
+}
+
+/* ---------- Reference card ----------
+   Opaque white, ~20px radius, hairline-free, very soft shadow
+   (0 8px 24px rgba(27,37,89,0.06) per the Dribbble spec). */
+.card-glass,
+.card-flat {
+  background: var(--card);
+  border: none;
+}
+.shadow-soft {
+  box-shadow: 0 8px 24px rgba(27, 37, 89, 0.06);
+}
+.dark .shadow-soft {
+  box-shadow:
+    0 14px 36px -18px oklch(0.05 0.02 260 / 0.8),
+    0 2px 8px -4px oklch(0.05 0.02 260 / 0.5);
+}
+
+/* Hairline divider used inside metric cells / list rows */
+.hairline {
+  border-color: rgba(27, 37, 89, 0.08);
+}
+.dark .hairline {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================================
+ * Weather scene animations
+ * Every animated element keeps its transform inside the SVG
+ * viewBox, so no animation can ever create page overflow.
+ * Rotations use transform-box: fill-box (rotate around the
+ * element's own centre) — never around the viewBox origin.
+ * ============================================================ */
+
+/* Sun rays — slow, subtle spin around their own centre */
+.ws-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ws-ray-spin 48s linear infinite;
+}
+@keyframes ws-ray-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sun breathing glow */
+.ws-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ws-glow 7s ease-in-out infinite;
+}
+@keyframes ws-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+/* Clouds — slow horizontal drift only */
+.ws-cloud-a {
+  animation: ws-drift 11s ease-in-out infinite;
+}
+.ws-cloud-b {
+  animation: ws-drift 14s ease-in-out infinite reverse;
+}
+@keyframes ws-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+
+/* Rain — drops fall STRAIGHT DOWN from the cloud bottom,
+   fade out near the ground, respawn staggered */
+.ws-drop {
+  animation: ws-rain 1.35s linear infinite;
+}
+@keyframes ws-rain {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
+
+/* Snow — gentle fall with a slight sway */
+.ws-flake {
+  animation: ws-snow 4.2s ease-in-out infinite;
+}
+@keyframes ws-snow {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(5px, 34px);
+    opacity: 0;
+  }
+}
+
+/* Lightning — mostly visible, with an occasional subtle bright
+   flash + brief dim so it reads as distant lightning */
+.ws-bolt {
+  animation: ws-flash 7s linear infinite;
+  opacity: 0.85;
+}
+@keyframes ws-flash {
+  0%,
+  83%,
+  93.5%,
+  100% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.2;
+  }
+  87% {
+    opacity: 1;
+  }
+  89% {
+    opacity: 0.35;
+  }
+  91% {
+    opacity: 1;
+  }
+}
+
+/* Fog — slow horizontal slide + opacity breathing */
+.ws-fog {
+  animation: ws-fog 9s ease-in-out infinite;
+}
+@keyframes ws-fog {
+  0%,
+  100% {
+    transform: translateX(-7px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(7px);
+    opacity: 0.95;
+  }
+}
+
+/* Stars — gentle twinkle */
+.ws-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ws-twinkle 3.8s ease-in-out infinite;
+}
+@keyframes ws-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-rays,
+  .ws-glow,
+  .ws-cloud-a,
+  .ws-cloud-b,
+  .ws-drop,
+  .ws-flake,
+  .ws-bolt,
+  .ws-fog,
+  .ws-star {
+    animation: none !important;
+  }
+  .ws-bolt {
+    opacity: 0.9;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Custom scrollbars ---------- */
+.scroll-thin::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+  border-radius: 9999px;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle entrance for sections (respects reduced motion) */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.45s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}
+
+/* Recharts RTL + typography fixes */
+.recharts-wrapper text {
+  font-family: var(--font-dastkhat), "Tahoma", sans-serif;
+}
